@@ -14,6 +14,7 @@ const configSchema = z.object({
    * the session cookie is SameSite=None in production, so a reflected origin is a takeover.
    */
   CORS_ORIGINS: z.string().optional(),
+<<<<<<< HEAD
   /**
    * Let the review webhook reach loopback and private addresses. For local development and
    * the test suite only: in production this is the difference between a webhook and an SSRF
@@ -23,6 +24,8 @@ const configSchema = z.object({
     .union([z.boolean(), z.string()])
     .transform((v) => v === true || v === "1" || v === "true")
     .default(false),
+=======
+>>>>>>> origin/main
   OPENAI_API_KEY: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
   GOOGLE_GENERATIVE_AI_API_KEY: z.string().optional(),
