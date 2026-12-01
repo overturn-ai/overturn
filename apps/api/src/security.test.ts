@@ -83,7 +83,6 @@ describe("member listing", () => {
     expect(res.status).toBe(403);
   });
 });
-<<<<<<< HEAD
 
 // The commerce webhooks are the only unauthenticated writes, so their 1MB ceiling has to hold
 // for a request that declines to say how big it is.
@@ -115,5 +114,3 @@ describe("webhook body limit", () => {
     expect(res.status).not.toBe(413);
   });
 });
-=======
->>>>>>> origin/main
