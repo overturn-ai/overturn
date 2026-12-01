@@ -25,6 +25,20 @@ afterAll(async () => {
   await fake.close();
 });
 
+/**
+ * POST /v1/models already drives the run to the end in the background (jobs are off in tests), so
+ * wait for that one. A second runToCompletion races it: it stops at whatever in-between status the
+ * background driver just wrote ("trained" while it deploys) and the test sees that.
+ */
+async function settled(id: string): Promise<TrainedModel> {
+  for (let i = 0; i < 2000; i++) {
+    const m = await api<TrainedModel>(ctx, "GET", `/v1/models/${id}`);
+    if (["passed", "failed", "promoted", "retired"].includes(m.body.status)) return m.body;
+    await new Promise((r) => setTimeout(r, 10));
+  }
+  throw new Error(`model ${id} never settled`);
+}
+
 async function recordRun(externalId: string, decision: Record<string, unknown>, agent: string) {
   const runId = uuidv7();
   const t0 = new Date().toISOString();
@@ -99,7 +113,7 @@ describe("train and gate", () => {
     expect(created.body.status).toBe("exporting");
     expect(created.body.datasetStats!.rows).toBe(6);
 
-    const done = await training.runToCompletion(created.body.id, 10);
+    const done = await settled(created.body.id);
     expect(done.status).toBe("passed");
     expect(done.providerJobId).toBe("ft-fake-1");
     expect(done.outputName).toContain(name);
@@ -193,7 +207,7 @@ describe("train and gate", () => {
       minRows: 5,
       name,
     });
-    const done = await training.runToCompletion(created.body.id, 10);
+    const done = await settled(created.body.id);
     expect(done.status).toBe("failed");
     expect(done.gate!.regressions).toBe(5);
     const res = await api<{ message: string }>(ctx, "POST", `/v1/models/${done.id}/promote`);
