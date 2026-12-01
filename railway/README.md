@@ -6,6 +6,9 @@ Two services from this repo plus a Postgres plugin. Railway builds each service 
 2. Add service **api** from this repo: Settings → Build → Dockerfile path `apps/api/Dockerfile`, root `/`. Variables:
    - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`
    - `WEB_URL` = `https://app.overturn.run` (the web service's public URL)
+   - `CORS_ORIGINS` (optional) = any extra browser origins allowed to call the API with
+     credentials, comma-separated. `WEB_URL` is always allowed, so this is only for previews.
+     `WEB_URL` must be exactly the web app's origin or the browser UI cannot reach the API.
    - `AUTH_SECRET` = a long random string
    - `RESEND_API_KEY`, `EMAIL_FROM` (magic links), `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, … (replay and judge)
    - Networking → custom domain `api.overturn.run` on port 4000 (Railway shows the CNAME target to add at the registrar).
