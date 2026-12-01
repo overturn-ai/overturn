@@ -4,13 +4,15 @@ Submission goes through the Zendesk partner account; this file is the copy to pa
 
 **Steps (partner account, ~20 min):** 1) developer.zendesk.com → sign in with shireen@overturn.run → Apps → Marketplace → *Submit an app*. 2) Upload the marketplace zip. 3) Paste the copy below. 4) Screenshots: the sidebar with a draft detected, the reason chips, the Capture page scorecard (1280×800 PNGs; `pnpm --filter @overturn-ai/web e2e` leaves them under `apps/web/test-results/`). 5) Pricing: free. 6) Submit; Zendesk review is 2–4 weeks and asks about what the app reads (answer is the *Review notes* section).
 
-**Name:** Overturn — QA for AI-drafted replies
+> Direction note (2026-11-21): the Zendesk app is a secondary capture surface and is not promoted. This listing copy stays here for the submission already in review; the product story on the site, in the README and in outbound is the SDK and the GitHub Action replay.
 
-**Short description (80 chars):** Score your AI drafts: untouched rate, fixes by reason, and tests before each change.
+**Name:** Overturn — every fix becomes a test
+
+**Short description (80 chars):** Every fix your team makes to an AI draft becomes a test before the next change.
 
 **Long description:**
 
-Your agents already review every AI-drafted reply before it goes out. Overturn records what the AI wrote, what the agent sent and why it changed, from the ticket sidebar, with a one-click reason. Works with any drafting tool: Zendesk AI agents, a bot from another vendor, a macro or your own model.
+Your team already reviews every AI-drafted reply before it goes out. Overturn records what the AI wrote, what was sent and why it changed, from the ticket sidebar, with a one-click reason — and replays every fix as a regression test before your next model or prompt change. Works with any drafting tool: Zendesk AI agents, a bot from another vendor, a macro or your own model.
 
 What you get:
 
