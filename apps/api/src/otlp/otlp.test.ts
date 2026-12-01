@@ -200,6 +200,30 @@ describe("OTLP mapper", () => {
     expect(ordered).toEqual(["lookup_customer", "chat", "set_priority"]);
   });
 
+  it("a tie-broken seq does not collide with a span that starts in the next tick", () => {
+    const trace = genAiTrace();
+    const spans = trace.resourceSpans![0]!.scopeSpans![0]!.spans!;
+    const [lookup, chat, setPriority] = ["lookup_customer", "chat", "set_priority"].map(
+      (n) => spans.find((s) => s.name?.includes(n))!,
+    );
+    // lookup and chat share a 100ns tick; set_priority starts exactly one tick later
+    lookup!.startTimeUnixNano = String(T0);
+    lookup!.endTimeUnixNano = String(T0 + 10n);
+    chat!.startTimeUnixNano = String(T0);
+    chat!.endTimeUnixNano = String(T0 + 20n);
+    setPriority!.startTimeUnixNano = String(T0 + 100n);
+    setPriority!.endTimeUnixNano = String(T0 + 150n);
+    // span ids that sort set_priority first, so a seq tie would put it ahead of chat
+    lookup!.spanId = `c${"0".repeat(15)}`;
+    chat!.spanId = `b${"0".repeat(15)}`;
+    setPriority!.spanId = `a${"0".repeat(15)}`;
+    const { steps } = mapOtlpTraces(trace);
+    const seqs = steps.map((st) => st.seq);
+    expect(new Set(seqs).size).toBe(seqs.length);
+    const ordered = [...steps].sort((x, y) => x.seq - y.seq).map((st) => st.name);
+    expect(ordered).toEqual(["lookup_customer", "chat", "set_priority"]);
+  });
+
   it("a fractional or garbage nanosecond timestamp does not throw", () => {
     const trace = genAiTrace();
     const spans = trace.resourceSpans![0]!.scopeSpans![0]!.spans!;
