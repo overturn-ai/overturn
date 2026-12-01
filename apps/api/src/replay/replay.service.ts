@@ -848,9 +848,15 @@ export class ReplayService {
 
   async modelCall(projectId: string, req: ReplayModelCallRequest): Promise<ReplayModelCallResponse> {
     const { provider } = parseModel(req.model);
-    if (!this.registry.isConfigured(provider))
+    // The project's own registry, so privacy.hostedModelCalls applies here too. Step-mode
+    // replay and training already honour it; trajectory mode used the raw registry and sent
+    // case content to hosted providers from projects that had switched that off.
+    const registry = await this.registryFor(projectId);
+    if (!registry.isConfigured(provider))
       throw new BadRequestException(
-        `Provider "${provider}" is not configured on this server (missing API key)`,
+        this.registry.isConfigured(provider)
+          ? hostedOffMessage(provider)
+          : `Provider "${provider}" is not configured on this server (missing API key)`,
       );
     const systemPrompt = req.promptVersion
       ? (await this.prompts.resolve(projectId, req.promptVersion)).template
@@ -866,7 +872,7 @@ export class ReplayService {
     const cacheInput = { frozen, systemPrompt };
     const hit = await this.cached(req.model, cacheInput);
     if (hit) return hit.output as ReplayModelCallResponse;
-    const model = this.registry.languageModel(req.model);
+    const model = registry.languageModel(req.model);
     const res = await this.withRetry(provider, () => callModel(model, frozen, { systemPrompt }));
     const out: ReplayModelCallResponse = {
       text: res.text,

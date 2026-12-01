@@ -143,9 +143,12 @@ export class AuthController {
 
   // ---- members ----
 
+  /** Organization-wide, so session-only: a project API key is not scoped to the whole org. */
   @Get("members")
   @UseGuards(ApiKeyGuard)
   members(@Auth() auth: AuthContext) {
+    if (!auth.user)
+      throw new ForbiddenException("Sign in to list members; API keys are scoped to one project");
     return this.auth.members(auth.organizationId);
   }
 
@@ -156,6 +159,9 @@ export class AuthController {
     @Auth() auth: AuthContext,
     @Body(zod(memberCreateSchema)) body: z.infer<typeof memberCreateSchema>,
   ) {
+    if (!auth.user)
+      throw new ForbiddenException("Sign in to change members; API keys are scoped to one project");
+    await this.auth.assertOwner(auth.organizationId, auth.user.id, "add a member");
     await this.auth.addMember(auth.organizationId, body.email, body.role);
     return this.auth.members(auth.organizationId);
   }
@@ -164,7 +170,10 @@ export class AuthController {
   @UseGuards(ApiKeyGuard)
   @HttpCode(204)
   async removeMember(@Auth() auth: AuthContext, @Param("id", zod(z.uuid())) id: string): Promise<void> {
-    await this.auth.removeMember(auth.organizationId, id, auth.user?.id ?? "");
+    if (!auth.user)
+      throw new ForbiddenException("Sign in to change members; API keys are scoped to one project");
+    await this.auth.assertOwner(auth.organizationId, auth.user.id, "remove a member");
+    await this.auth.removeMember(auth.organizationId, id, auth.user.id);
   }
 
   /** A new project in the signed-in user's organization (owners only). Session auth, not API keys. */
