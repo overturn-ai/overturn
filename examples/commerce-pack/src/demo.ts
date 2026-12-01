@@ -62,6 +62,10 @@ export interface DemoResult {
   runId: string;
   caseId: string | null;
   amountCents: number;
+  // Derived from the shared type, like lostByModel below. Hardcoding `number` here is how
+  // these two drifted out of step with CaptureStats in the first place and left main red.
+  attributedCents: CaptureStats["cost"]["attributedCents"];
+  pendingCents: CaptureStats["cost"]["pendingCents"];
   lostByModel: CaptureStats["cost"]["byModel"];
 }
 

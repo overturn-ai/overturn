@@ -8,6 +8,12 @@ const configSchema = z.object({
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default("Overturn <login@example.com>"),
   WEB_URL: z.string().default("http://localhost:3000"),
+  /**
+   * Extra browser origins allowed to call this API with credentials, comma-separated.
+   * WEB_URL's origin is always allowed; this is for preview deployments. Never use "*":
+   * the session cookie is SameSite=None in production, so a reflected origin is a takeover.
+   */
+  CORS_ORIGINS: z.string().optional(),
   OPENAI_API_KEY: z.string().optional(),
   ANTHROPIC_API_KEY: z.string().optional(),
   GOOGLE_GENERATIVE_AI_API_KEY: z.string().optional(),

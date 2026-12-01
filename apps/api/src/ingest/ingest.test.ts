@@ -227,17 +227,19 @@ describe("GET /openapi.json", () => {
 });
 
 describe("CORS", () => {
+  // The origin here must be the one WEB_URL configures. It used to be https://app.overturn.run,
+  // which only passed because CORS reflected whatever origin asked; see src/security.test.ts.
   it("preflight allows the browser UI to DELETE and PATCH with credentials", async () => {
     const res = await fetch(`${ctx.baseUrl}/v1/api-keys/01a141aa-24c0-775f-b5e4-71b83af3ae56`, {
       method: "OPTIONS",
       headers: {
-        origin: "https://app.overturn.run",
+        origin: "http://localhost:3000",
         "access-control-request-method": "DELETE",
         "access-control-request-headers": "x-overturn-project,content-type",
       },
     });
     expect(res.status).toBe(204);
-    expect(res.headers.get("access-control-allow-origin")).toBe("https://app.overturn.run");
+    expect(res.headers.get("access-control-allow-origin")).toBe("http://localhost:3000");
     expect(res.headers.get("access-control-allow-credentials")).toBe("true");
     const methods = res.headers.get("access-control-allow-methods") ?? "";
     for (const m of ["DELETE", "PATCH", "POST"]) expect(methods).toContain(m);
