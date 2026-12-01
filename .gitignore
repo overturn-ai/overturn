@@ -26,3 +26,6 @@ test-results/
 
 # raw call transcripts are never committed
 docs/wiki/calls/inbox/
+
+# generated repo dumps for audits
+codebase-audit.md
