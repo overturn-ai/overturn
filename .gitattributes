@@ -1,0 +1,7 @@
+# Append-only logs: every branch adds lines at the bottom, so git's default three-way merge
+# reports a conflict on each one even though both sides are simply new entries. `union` keeps
+# both sides. The only cost is that an identical line added on two branches appears twice,
+# which is easy to spot and harmless in a log.
+docs/decisions.md    merge=union
+docs/wiki/mistakes.md merge=union
+docs/wiki/log/*.md   merge=union

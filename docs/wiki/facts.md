@@ -7,7 +7,8 @@ Last reviewed: 2026-11-15. Drafted from what the repo already states; Shireen ap
 This repo is public. Nothing here may name a customer, a design partner or a price.
 
 ## Can say
-- Overturn is QA for AI-drafted replies. It records what the AI wrote, what the agent sent and why, inside the help desk, and runs every fix as a test before the next model or prompt change. (README.md)
+- Every time a human fixes your agent, Overturn keeps it: it records the wrong output, the fix and the reason, turns each one into a regression case scored on decision fields, and replays the set before the next model or prompt ships. (README.md)
+- It is for engineering teams that built their own agent and have people reviewing its output. The SDK/API and the GitHub Action replay are how you install it. (README.md, docs/decisions.md 2026-11-21)
 - It works in Zendesk today. Salesforce Service Cloud is next and is not shipped. (README.md)
 - Open source under Apache-2.0. Self-hosted on one Postgres. (README.md)
 - Site overturn.run, docs docs.overturn.run, hosted app app.overturn.run. (README.md, CLAUDE.md)
@@ -23,6 +24,8 @@ This repo is public. Nothing here may name a customer, a design partner or a pri
 - That Salesforce, Front or any help desk other than Zendesk is supported today.
 - A number for how much Overturn improves accuracy or cuts review time.
 - That Overturn is better at evals than Braintrust, LangSmith, Langfuse or the others. We integrate and export; we do not compete on that.
+- "AI QA for support teams", or anything that pitches a support lead or an ops buyer rather than the engineering team that owns the agent. Dropped 2026-11-21.
+- That training a customer-owned model is part of the product. It is off the site, the listing, outbound and the roadmap until replay has a paying user.
 
 ## Not confirmed: do not say until Shireen moves it up
 - Whether training a customer-owned model is available now or only planned.
