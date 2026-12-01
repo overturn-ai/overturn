@@ -33,6 +33,8 @@ export async function startTestApp(): Promise<TestContext> {
     PORT: "0",
     LOG_LEVEL: "warn",
     JOBS_DISABLED: "1",
+    // the review-webhook tests post to a loopback server
+    ALLOW_PRIVATE_WEBHOOKS: "1",
   });
   const app = await createApp(config);
   await app.listen({ port: 0, host: "127.0.0.1" });

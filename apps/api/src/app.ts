@@ -64,13 +64,26 @@ export async function createApp(config: AppConfig): Promise<NestFastifyApplicati
   const fastify = app.getHttpAdapter().getInstance();
   fastify.addHook("onRequest", (req, reply, done) => {
     if (req.url?.startsWith("/v1/commerce/webhooks/")) {
-      const length = Number(req.headers["content-length"] ?? 0);
-      if (length > WEBHOOK_BODY_LIMIT) {
+      // A chunked request carries no Content-Length, so reading the header alone let an
+      // unauthenticated caller stream up to the 32MB global limit past this check. These
+      // endpoints are the only unauthenticated writes, so they must declare their size.
+      const raw = req.headers["content-length"];
+      const length = raw === undefined ? Number.NaN : Number(raw);
+      if (!Number.isFinite(length) || length > WEBHOOK_BODY_LIMIT) {
+        const declared = Number.isFinite(length);
         // Nothing drains the body we are refusing, so the connection goes with the answer.
         void reply
           .header("connection", "close")
-          .status(413)
-          .send({ statusCode: 413, error: "Payload Too Large", message: "Body too large" });
+          .status(declared ? 413 : 411)
+          .send(
+            declared
+              ? { statusCode: 413, error: "Payload Too Large", message: "Body too large" }
+              : {
+                  statusCode: 411,
+                  error: "Length Required",
+                  message: "Webhook requests must send Content-Length",
+                },
+          );
         return;
       }
     }

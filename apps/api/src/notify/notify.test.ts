@@ -102,3 +102,35 @@ describe("review webhook", () => {
     expect(res.status).toBe(400);
   });
 });
+
+// The review webhook URL is attacker-controllable from inside a project, and the server
+// fetches it. See src/notify/ssrf.ts.
+describe("review webhook SSRF guard", () => {
+  it("blocks loopback, private, link-local and metadata addresses", async () => {
+    const { checkWebhookUrl } = await import("./ssrf");
+    for (const url of [
+      "http://127.0.0.1/hook",
+      "https://10.0.0.5/hook",
+      "https://192.168.1.1/hook",
+      "https://169.254.169.254/latest/meta-data/",
+      "https://[::1]/hook",
+      "https://[fd00::1]/hook",
+    ]) {
+      const res = await checkWebhookUrl(url);
+      expect(res.ok, `${url} should be blocked`).toBe(false);
+    }
+  });
+
+  it("requires https outside local development", async () => {
+    const { checkWebhookUrl } = await import("./ssrf");
+    expect((await checkWebhookUrl("http://example.com/hook")).ok).toBe(false);
+  });
+
+  // A literal address, so the test needs no DNS and cannot flake on the network.
+  it("allows an ordinary public https target", async () => {
+    const { checkWebhookUrl, isBlockedAddress } = await import("./ssrf");
+    expect(isBlockedAddress("13.107.42.14")).toBe(false);
+    expect(isBlockedAddress("2606:4700::1111")).toBe(false);
+    expect((await checkWebhookUrl("https://13.107.42.14/services/T/B/x")).ok).toBe(true);
+  });
+});
