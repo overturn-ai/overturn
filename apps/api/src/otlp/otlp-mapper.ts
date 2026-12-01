@@ -362,7 +362,7 @@ export function mapOtlpTraces(req: OtlpExportTraceServiceRequest): MappedTrace {
     // seq = start time at 100ns resolution since 2020 (fits a JS safe integer), so spans
     // from different export batches of the same trace still interleave correctly; spans
     // that share a tick get consecutive seqs in end-time order, then span-id order (deterministic,
-    // not batch order).
+    // not batch order). A seq never repeats: a span in the next tick after a tie moves up past it.
     const seqOf = new Map<string, number>();
     const byStart = [...spans].sort((x, y) => {
       const a = nanos(x.span.startTimeUnixNano);
@@ -374,14 +374,12 @@ export function mapOtlpTraces(req: OtlpExportTraceServiceRequest): MappedTrace {
       if (ea !== eb) return ea < eb ? -1 : 1;
       return x.spanHex < y.spanHex ? -1 : x.spanHex > y.spanHex ? 1 : 0;
     });
-    let lastTick = -1;
-    let tie = 0;
+    let lastSeq = -1;
     for (const s of byStart) {
       const startNs = nanos(s.span.startTimeUnixNano);
       const tick = startNs > 0n ? seqTick(startNs) : 0;
-      tie = tick === lastTick ? tie + 1 : 0;
-      lastTick = tick;
-      seqOf.set(s.spanHex, tick + tie);
+      lastSeq = Math.max(tick, lastSeq + 1);
+      seqOf.set(s.spanHex, lastSeq);
     }
     for (const s of spans) {
       const kind = classifySpan(s.attrs);
