@@ -5,6 +5,7 @@ import type { Db } from "../db/client";
 import { DB } from "../db/db.module";
 import { projects, runs } from "../db/schema";
 import { parseSettings } from "../projects/settings";
+import { checkWebhookUrl } from "./ssrf";
 
 const EXCERPT = 400;
 const TIMEOUT_MS = 8000;
@@ -155,14 +156,22 @@ export class NotifyService {
     url: string,
     message: ReviewMessage,
   ): Promise<{ ok: boolean; status?: number; error?: string }> {
+    // Any project member can set this URL and the server fetches it, so the target is checked
+    // against its resolved address every time — a public name can point at a private one, and
+    // it can change between the save and the send.
+    const allowed = await checkWebhookUrl(url, this.config.ALLOW_PRIVATE_WEBHOOKS);
+    if (!allowed.ok) return { ok: false, error: allowed.reason };
     try {
       const res = await fetch(url, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify(message),
         signal: AbortSignal.timeout(TIMEOUT_MS),
+        redirect: "error",
       });
-      return { ok: res.ok, status: res.status, error: res.ok ? undefined : (await res.text()).slice(0, 200) };
+      // The status, never the body: echoing an internal service's answer back to the caller is
+      // what turns a blocked request into a readable one.
+      return { ok: res.ok, status: res.status, error: res.ok ? undefined : `HTTP ${res.status}` };
     } catch (err) {
       return { ok: false, error: err instanceof Error ? err.message : String(err) };
     }

@@ -83,3 +83,34 @@ describe("member listing", () => {
     expect(res.status).toBe(403);
   });
 });
+
+// The commerce webhooks are the only unauthenticated writes, so their 1MB ceiling has to hold
+// for a request that declines to say how big it is.
+describe("webhook body limit", () => {
+  it("refuses a chunked request that declares no Content-Length", async () => {
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("{}"));
+        controller.close();
+      },
+    });
+    const res = await fetch(`${ctx.baseUrl}/v1/commerce/webhooks/stripe`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body,
+      // @ts-expect-error undici needs this for a streaming body
+      duplex: "half",
+    });
+    expect(res.status).toBe(411);
+  });
+
+  it("still accepts a small declared body", async () => {
+    const res = await fetch(`${ctx.baseUrl}/v1/commerce/webhooks/stripe`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ hello: "world" }),
+    });
+    expect(res.status).not.toBe(411);
+    expect(res.status).not.toBe(413);
+  });
+});

@@ -1,12 +1,9 @@
 import * as Sentry from "@sentry/nextjs";
 
 export async function register() {
-  // Production default (Railway production env only); SENTRY_DSN overrides.
-  const dsn =
-    process.env.SENTRY_DSN ||
-    (process.env.RAILWAY_ENVIRONMENT_NAME === "production"
-      ? "https://06449ec05ae1139cc2c96eefdac9a958@o4511968691421184.ingest.us.sentry.io/4512387898146816"
-      : undefined);
+  // No built-in default: Railway sets RAILWAY_ENVIRONMENT_NAME=production for every deploy,
+  // so a fallback keyed on it shipped self-hosters' errors to our Sentry project.
+  const dsn = process.env.SENTRY_DSN;
   if (!dsn) return;
   Sentry.init({
     dsn,

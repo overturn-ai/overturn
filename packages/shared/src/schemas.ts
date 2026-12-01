@@ -262,14 +262,29 @@ export type PrivacySettings = z.infer<typeof privacySettingsSchema>;
  * API boundary: a read returns `settingsMask` when one is set, and writing the mask back keeps
  * the stored value. Anything else in here is ordinary configuration.
  */
-export const commerceSettingsSchema = z.object({
-  stripeWebhookSecret: z.string().max(400).nullable().default(null),
-  ryeWebhookSecret: z.string().max(400).nullable().default(null),
-  zincWebhookSecret: z.string().max(400).nullable().default(null),
+/**
+ * The fields, without their defaults. `.partial()` does not suppress `.default()` in Zod: an
+ * absent key still parses to its default, so a patch schema built by partialling the settings
+ * schema would keep filling the secrets with null. The patch schema is built from this instead.
+ */
+const commerceSettingsShape = {
+  stripeWebhookSecret: z.string().max(400).nullable(),
+  ryeWebhookSecret: z.string().max(400).nullable(),
+  zincWebhookSecret: z.string().max(400).nullable(),
   /** A replayed purchase over this ceiling fails, whatever it bought. Null = no ceiling. */
-  maxUnitPriceCents: z.number().int().min(0).max(1_000_000_000).nullable().default(null),
+  maxUnitPriceCents: z.number().int().min(0).max(1_000_000_000).nullable(),
+};
+
+export const commerceSettingsSchema = z.object({
+  stripeWebhookSecret: commerceSettingsShape.stripeWebhookSecret.default(null),
+  ryeWebhookSecret: commerceSettingsShape.ryeWebhookSecret.default(null),
+  zincWebhookSecret: commerceSettingsShape.zincWebhookSecret.default(null),
+  maxUnitPriceCents: commerceSettingsShape.maxUnitPriceCents.default(null),
 });
 export type CommerceSettings = z.infer<typeof commerceSettingsSchema>;
+
+/** A PATCH of commerce settings: only the keys actually sent, so the rest are left alone. */
+export const commercePatchSchema = z.object(commerceSettingsShape).partial();
 
 /** What a read of a write-only setting returns in place of the secret. */
 export const SETTINGS_MASK = "__set__";
@@ -823,6 +838,10 @@ export const projectPatchSchema = z.object({
       capture: captureSettingsSchema.partial().optional(),
       export: exportSettingsSchema.partial().optional(),
       privacy: privacySettingsSchema.partial().optional(),
+      // Every field of commerceSettingsSchema defaults to null, so patching one field (say
+      // maxUnitPriceCents) used to parse the other three as null and wipe all three webhook
+      // signing secrets. commercePatchSchema carries no defaults, so absent stays absent.
+      commerce: commercePatchSchema.optional(),
     })
     .optional(),
 });
