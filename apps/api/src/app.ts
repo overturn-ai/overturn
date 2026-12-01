@@ -11,6 +11,25 @@ import type { AppConfig } from "./config";
 /** A refund event is a few kilobytes; nothing legitimate on these routes is near this. */
 const WEBHOOK_BODY_LIMIT = 1024 * 1024;
 
+/**
+ * The browser origins allowed to call this API with credentials: WEB_URL's origin, plus
+ * anything in CORS_ORIGINS. A request with no Origin header (curl, the SDKs, server-to-server)
+ * is not a browser request and is never blocked here — API keys authenticate those.
+ */
+function corsOrigins(config: AppConfig): string[] {
+  const allowed = new Set<string>();
+  for (const raw of [config.WEB_URL, ...(config.CORS_ORIGINS?.split(",") ?? [])]) {
+    const value = raw.trim();
+    if (!value) continue;
+    try {
+      allowed.add(new URL(value).origin);
+    } catch {
+      throw new Error(`Not a URL, so it cannot be a CORS origin: ${value}`);
+    }
+  }
+  return [...allowed];
+}
+
 const LEVELS: Record<AppConfig["LOG_LEVEL"], LogLevel[]> = {
   fatal: ["fatal"],
   error: ["fatal", "error"],
@@ -31,8 +50,11 @@ export async function createApp(config: AppConfig): Promise<NestFastifyApplicati
       rawBody: true,
     },
   );
+  // An allowlist, never a reflection. In production the session cookie is SameSite=None, so
+  // `origin: true` would let any site the signed-in user visits make credentialed calls here
+  // and read the answers — mint an API key, add an owner, export every case.
   await app.register(cors, {
-    origin: true,
+    origin: corsOrigins(config),
     credentials: true,
     methods: ["GET", "HEAD", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
   });

@@ -17,7 +17,7 @@ Overturn (overturn.run, Apache-2.0) is the system of record for how a company co
 2. `spec-writing` skill → Linear issue (Linear MCP). Label `agent-ready` if an agent can take it overnight.
 3. UI? `four-versions` skill first (Paper MCP; HTML fallback). Shireen picks pieces; merge; then code.
 4. Build test-first (`tdd` skill). `context7` MCP before touching any API (NestJS, Drizzle, Next, Zendesk ZAF, Vercel AI SDK) you have not used in this repo this week. Navigate with Graphify (`overturn-ai/overturn` is indexed), not grep.
-5. PR via GitHub MCP / `gh`. Railway preview → `user-personas` skill + `pnpm test:personas`. `security-reviewer` subagent on anything touching auth, API keys, ingest, replay, trainer, Zendesk app.
+5. PR via GitHub MCP / `gh`; first `gh pr list --search` for an open PR on the same issue or failure, and push to that one instead of opening another. Railway preview → `user-personas` skill + `pnpm test:personas`. `security-reviewer` subagent on anything touching auth, API keys, ingest, replay, trainer, Zendesk app.
 6. `judge` subagent scores it. Under 8 goes back (max 3 rounds). Then hand over.
 7. End every session: `nightly-log` skill. Every correction: `mistake-to-skill` skill.
 
