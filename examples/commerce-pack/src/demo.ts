@@ -61,12 +61,11 @@ export function stripeRefund(opts: {
 export interface DemoResult {
   runId: string;
   caseId: string | null;
-  /** What the refund was worth, attributed or not. */
   amountCents: number;
-  /** The headline: refunds a person said the agent caused. */
-  attributedCents: number;
-  /** Captured, waiting for someone to say whether the agent was at fault. */
-  pendingCents: number;
+  // Derived from the shared type, like lostByModel below. Hardcoding `number` here is how
+  // these two drifted out of step with CaptureStats in the first place and left main red.
+  attributedCents: CaptureStats["cost"]["attributedCents"];
+  pendingCents: CaptureStats["cost"]["pendingCents"];
   lostByModel: CaptureStats["cost"]["byModel"];
 }
 

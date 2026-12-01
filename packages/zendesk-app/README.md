@@ -1,6 +1,6 @@
 # Overturn for Zendesk
 
-QA for AI-drafted replies, in the ticket sidebar. It watches the reply box for the AI draft, diffs it against what the agent actually sends, asks for a one-line reason, and posts the result to `POST /v1/capture`. The draft becomes a recorded run, the difference becomes a case, and the suite replays it against any model before the next prompt or model change. The drafting agent never has to be instrumented, and it does not matter who wrote the draft: Zendesk's AI agents, a Salesforce bot, a homegrown drafter or a macro. The support lead gets the untouched rate and the fixes by reason, by team and by week, on the Capture page.
+Capture in the ticket sidebar, for teams whose agent drafts into Zendesk. It watches the reply box for the AI draft, diffs it against what the agent actually sends, asks for a one-line reason, and posts the result to `POST /v1/capture`. The draft becomes a recorded run, the difference becomes a case, and the suite replays it against any model before the next prompt or model change. The drafting agent never has to be instrumented, and it does not matter who wrote the draft: Zendesk's AI agents, a Salesforce bot, a homegrown drafter or a macro. The Capture page carries the untouched rate and the fixes by reason, by team and by week. This app is a secondary capture surface and is in marketplace review; the SDK and the GitHub Action replay are the product's front door.
 
 ## What the agent sees
 

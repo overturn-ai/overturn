@@ -1,9 +1,9 @@
 ---
 title: Overturn
-description: QA for AI-drafted replies — captured in the help desk, scored by team, replayed before every model change.
+description: Every time a human fixes your agent, Overturn keeps it — the correction becomes a regression test that runs before your next model ships.
 ---
 
-Overturn is QA for AI-drafted replies. The [Zendesk app](/docs/capture/) records what the AI drafted, what the agent sent and why, whichever vendor wrote the draft; the scorecard says how often the draft was right, by team and by week; and every fix replays as a regression test against any model or prompt, with tools answered from the recording so nothing fires twice. Engineers get the same loop from the SDK. Open source, Apache-2.0, self-hosted on one Postgres or hosted at [app.overturn.run](https://app.overturn.run).
+You built the agent. Someone on your team reviews what it writes and fixes it before it goes out, and that fix disappears. Overturn records the wrong output, the fix and the reason, turns each one into a regression case scored on the decision fields rather than the prose, and replays the set against a new model or prompt before you ship it. The [SDK](/docs/sdk/) records and the [GitHub Action](/docs/replay/#ci) fails the pull request on a regression; [`POST /v1/capture`](/docs/capture/) files a draft-versus-sent pair from any tool with no SDK. Open source, Apache-2.0, self-hosted on one Postgres or hosted at [app.overturn.run](https://app.overturn.run).
 
 ![Record a run, correct a step, get a case, replay it against another model, read the report](/loop.gif)
 
