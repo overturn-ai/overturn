@@ -236,6 +236,20 @@ export class AuthService {
   }
 
   /** Adds a member by email (creating the user if needed); they sign in with a magic link. */
+  /**
+   * Membership is organization-wide while an API key is scoped to one project, so changing it
+   * is session-only and owner-only. Without this a Zendesk app's key could add an owner.
+   */
+  async assertOwner(organizationId: string, userId: string, action: string): Promise<void> {
+    const [m] = await this.db
+      .select({ role: memberships.role })
+      .from(memberships)
+      .where(and(eq(memberships.userId, userId), eq(memberships.organizationId, organizationId)))
+      .limit(1);
+    if (!m) throw new UnauthorizedException("You are not a member of that organization");
+    if (m.role !== "owner") throw new ForbiddenException(`Only an organization owner can ${action}`);
+  }
+
   async addMember(organizationId: string, rawEmail: string, role = "member"): Promise<void> {
     const email = rawEmail.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))
