@@ -1,0 +1,18 @@
+:root { --accent:#c0392b; --bg:#fafafa; --ink:#222; --muted:#666; --green:#2ecc71; --blue:#1a5276; }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; font-size:13px; }
+#app { padding:12px; }
+.status { font-weight:600; font-size:13px; margin-bottom:8px; }
+.status.ok { color:var(--green); }
+.status.warn { color:var(--accent); }
+.quick { display:flex; flex-wrap:wrap; gap:4px; margin-bottom:8px; }
+.chip { display:inline-block; padding:3px 8px; border:1px solid #ddd; border-radius:12px; font-size:11px; cursor:pointer; background:#fff; color:var(--ink); transition:all .15s; }
+.chip:hover { border-color:var(--blue); }
+.chip.on { background:var(--blue); color:#fff; border-color:var(--blue); }
+.reason { width:100%; padding:6px 8px; border:1px solid #ddd; border-radius:4px; font-size:12px; font-family:inherit; resize:vertical; margin-bottom:8px; }
+.reason:focus { outline:none; border-color:var(--blue); }
+.link { background:none; border:none; color:var(--blue); font-size:11px; cursor:pointer; text-decoration:underline; padding:0; }
+.link:hover { color:var(--accent); }
+.note { font-size:11px; color:var(--muted); margin-top:6px; }
+.note.error { color:var(--accent); }
+.note.success { color:var(--green); }

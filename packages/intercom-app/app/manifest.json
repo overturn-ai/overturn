@@ -1,0 +1,68 @@
+{
+  "name": "Overturn",
+  "version": "0.1.0",
+  "description": "Captures what the AI drafted, what the agent sent, and why, as a replayable case",
+  "author": {
+    "name": "Overturn",
+    "email": "shireen@overturn.run",
+    "url": "https://overturn.run"
+  },
+  "entryPoint": "assets/iframe.html",
+  "permissions": [
+    "conversations:read",
+    "conversations:messages:read",
+    "users:read",
+    "settings:read"
+  ],
+  "settings": {
+    "overturn_api_key": {
+      "type": "text",
+      "label": "Overturn API Key",
+      "required": true,
+      "secure": true,
+      "helpText": "A project API key from Overturn (Settings → API keys)."
+    },
+    "overturn_base_url": {
+      "type": "text",
+      "label": "Overturn Base URL",
+      "required": false,
+      "default": "https://api.overturn.run",
+      "helpText": "Your Overturn API URL when self-hosting."
+    },
+    "agent": {
+      "type": "text",
+      "label": "Agent / Workflow",
+      "required": false,
+      "default": "support-reply",
+      "helpText": "The workflow name. One regression suite per workflow."
+    },
+    "reason_pack": {
+      "type": "text",
+      "label": "Reason Pack",
+      "required": false,
+      "default": "support",
+      "helpText": "Which one-click reasons agents see: support (default) or claims."
+    },
+    "require_reason": {
+      "type": "checkbox",
+      "label": "Require Reason",
+      "required": false,
+      "default": true,
+      "helpText": "Block the send until the agent picks a reason when they changed the draft."
+    },
+    "capture_internal_notes": {
+      "type": "checkbox",
+      "label": "Capture Internal Notes",
+      "required": false,
+      "default": false,
+      "helpText": "Also capture internal notes, not only public replies."
+    },
+    "min_draft_chars": {
+      "type": "text",
+      "label": "Min Draft Chars",
+      "required": false,
+      "default": "80",
+      "helpText": "Text inserted into the reply box in one go, at least this long, counts as the draft."
+    }
+  }
+}
