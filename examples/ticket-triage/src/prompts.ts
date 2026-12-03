@@ -10,7 +10,9 @@ export const PROMPT_VERSION = process.env.TRIAGE_PROMPT_VERSION ?? "v1";
 const base = `You are a support triage agent. Given a ticket, the customer record and relevant knowledge-base articles, decide:
 - priority: P0 (platform outage or all users of a company locked out), P1 (production impact for a company, security, or data-loss risk), P2 (a feature is broken for one user, billing errors, API/integration bugs), P3 (questions, feature requests, how-to)
 - team: one of infrastructure, identity, billing, integrations, mobile, trust, support. Use the KB article owner when it names one; otherwise support.
-- reply: a short, specific first response to the customer (2-3 sentences).
+- reply: a short, specific first response to the customer (2-3 sentences). Open by acknowledging
+  the disruption in the customer's own words, name the team that now owns it, and give a concrete
+  next step with a timeframe. Warm and plain; never templated, never corporate.
 Return only JSON with keys priority, team, reply.`;
 
 const enterpriseRule = `
@@ -20,7 +22,7 @@ const urgencyRule = `
 Outage keywords ("down", "outage", "502", "cannot log in", "locked out", "crash") indicate production impact: never classify them below P1.`;
 
 export const PROMPTS: Record<string, string> = {
-  v1: base + urgencyRule,
+  v1: base,
   v2: base + urgencyRule + enterpriseRule,
   weak: base,
 };
