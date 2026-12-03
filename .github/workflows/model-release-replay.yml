@@ -1,0 +1,97 @@
+# Replays the public example cases against a named model and writes the decision-field table
+# to the job summary, ready to post. Run it the day a model ships:
+#   Actions -> Model release replay -> Run workflow -> model: openai/gpt-5.2
+#
+# Self-contained: Postgres, the API and the deterministic model all run inside the job, so a
+# fake/* model needs no secrets at all. A hosted model needs that provider's key as a secret,
+# and the replay worker reads it from the API process, not from the CLI.
+name: Model release replay
+
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Model to replay, provider/model (openai/gpt-5.2, anthropic/claude-..., fake/fake-triage-weak)"
+        required: true
+        default: "fake/fake-triage-weak"
+      prompt:
+        description: "Registered prompt version to target (blank = the recorded one)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: overturn
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/overturn
+      OVERTURN_BASE_URL: http://127.0.0.1:4000
+      FAKE_OPENAI_URL: http://127.0.0.1:4010/v1
+      JOBS_DISABLED: "1"
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      - name: Start Overturn and the deterministic model, mint a key
+        run: |
+          pnpm db:migrate
+          # FAKE_OPENAI_URL has to be in the API's own environment: the replay worker resolves
+          # the provider, not the CLI. Omitting it here is an ECONNREFUSED on every case.
+          (PORT=4000 LOG_LEVEL=warn node apps/api/dist/main.js > api.log 2>&1 &)
+          (FAKE_OPENAI_PORT=4010 pnpm --filter @overturn-ai/example-ticket-triage fake-openai > fake.log 2>&1 &)
+          for i in $(seq 1 40); do curl -sf http://127.0.0.1:4000/health >/dev/null && break; sleep 1; done
+          KEY=$(cd apps/api && pnpm exec tsx src/scripts/bootstrap.ts --email release@example.com --org Release --project release --json | tail -1 | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>console.log(JSON.parse(d).apiKey))")
+          echo "::add-mask::$KEY"
+          echo "OVERTURN_API_KEY=$KEY" >> "$GITHUB_ENV"
+
+      - name: Record the public cases
+        run: |
+          pnpm --filter @overturn-ai/example-ticket-triage seed
+          pnpm --filter @overturn-ai/example-ticket-triage corrections
+
+      - name: Replay against ${{ inputs.model }}
+        id: replay
+        run: |
+          ARGS="--model ${{ inputs.model }} --agent ticket-triage --since 1d --format md"
+          if [ -n "${{ inputs.prompt }}" ]; then ARGS="$ARGS --prompt ${{ inputs.prompt }}"; fi
+          # Report whatever comes back; a regression here is the news, not a build failure.
+          node packages/cli/dist/index.js replay $ARGS > report.md 2>&1 || true
+          cat report.md
+
+      - name: Write the table to the job summary
+        run: |
+          {
+            echo "## \`${{ inputs.model }}\` on the Overturn public cases"
+            echo
+            echo "20 cases that real people corrected on the example triage agent. Decision fields"
+            echo "are scored separately from the prose, so a fluent answer with the wrong priority"
+            echo "counts as a regression."
+            echo
+            sed -n '/^## Overturn replay/,$p' report.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: replay-report-${{ github.run_id }}
+          path: report.md

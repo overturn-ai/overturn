@@ -18,6 +18,12 @@ It is for teams where a wrong output is costly and a human already reviews it â€
 
 ![Record a run, correct a step, get a case, replay it against another model, read the report](docs/assets/loop.gif)
 
+### See it catch one
+
+[**PR #130**](https://github.com/overturn-ai/overturn/pull/130) is kept open and red on purpose. It is a one-file prompt change that reads like a tone improvement, and it quietly stops outage tickets being classified P0. The replies it produces are *better* prose than the ones it replaced; four cases a human had already approved come back with the wrong priority, and the gate blocks the merge.
+
+That check needs no API key and no account â€” Postgres, the API and a deterministic model all come up inside the job. Fork this repo and it runs the same on your fork.
+
 ## 60-second quickstart
 
 Needs Node 22, pnpm 10 and Postgres 16 with pgvector (`docker run -d -p 5432:5432 -e POSTGRES_PASSWORD=postgres pgvector/pgvector:pg16`).
