@@ -626,6 +626,7 @@ export const correctionResultSchema = z.object({
 // ---------- capture: draft vs sent, where the expert already works ----------
 
 export const captureSourceSchema = z.enum([
+  "gorgias",
   "zendesk",
   "front",
   "intercom",
