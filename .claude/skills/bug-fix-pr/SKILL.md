@@ -5,7 +5,7 @@ description: Sentry catches the error → agent reads the stack trace → opens 
 
 # Bug → fix PR
 
-Budget: 10 minutes wall clock. If it is not fixed in 10, open the PR as draft with findings and stop.
+Budget: 10 minutes wall clock. If it is not fixed in 10, open the PR as draft with findings and stop. Before step 1, `gh pr list --search` the failing test or Sentry id: if an open PR already fixes it, comment this run's link on that PR and stop.
 
 1. Sentry MCP: `get_issue_details` for the issue. Pull the stack trace, breadcrumbs, affected release, event count, first/last seen, user count.
 2. Graphify MCP: `graphify_find` the top in-app frame's symbol, `graphify_callers` one level up, `graphify_tests_for` the file. Do not grep the repo first — navigate the graph.
