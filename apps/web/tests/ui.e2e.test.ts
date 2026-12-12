@@ -35,14 +35,16 @@ async function waitFor(url: string, ms = 60_000): Promise<void> {
 beforeAll(async () => {
   fake = await fakeOpenAI.startFakeOpenAI(0);
   process.env.FAKE_OPENAI_URL = fake.url;
+  const port = 3100 + Math.floor(Math.random() * 500);
+  webUrl = `http://127.0.0.1:${port}`;
+  // the API allows browser origins from an allowlist (WEB_URL + CORS_ORIGINS); the test web server is not on WEB_URL
+  process.env.CORS_ORIGINS = webUrl;
   ctx = await harness.startTestApp();
   // seed 30 runs with a key so the signed-in user has something to see; the user must be a member of that project
   const ov = new sdk.Overturn({ apiKey: ctx.apiKey, baseUrl: ctx.baseUrl });
   await seedMod.seed(ov, { limit: 6 });
   await ov.shutdown();
 
-  const port = 3100 + Math.floor(Math.random() * 500);
-  webUrl = `http://127.0.0.1:${port}`;
   web = spawn(
     "node",
     [
