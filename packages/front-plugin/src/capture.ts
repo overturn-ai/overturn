@@ -195,8 +195,7 @@ export function decideOnSend(input: {
   const { conversation, draft, send, settings } = input;
   const sentText = stripHtml(send.text);
   if (!sentText) return { action: "skip", why: "empty" };
-  if (send.type === "note" && !settings.captureInternalNotes)
-    return { action: "skip", why: "internal-note" };
+  if (send.type === "note" && !settings.captureInternalNotes) return { action: "skip", why: "internal-note" };
   if (!draft) return { action: "skip", why: "no-draft" };
 
   const hasFields = settings.decisionFields.length > 0;
