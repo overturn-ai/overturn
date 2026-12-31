@@ -129,9 +129,10 @@ describe("decideOnSend", () => {
   };
 
   it("skips without a draft, on internal notes, and on empty sends", () => {
-    expect(
-      decideOnSend({ ...base, draft: null, send: { text: "x", type: "comment", fields: {} } }),
-    ).toEqual({ action: "skip", why: "no-draft" });
+    expect(decideOnSend({ ...base, draft: null, send: { text: "x", type: "comment", fields: {} } })).toEqual({
+      action: "skip",
+      why: "no-draft",
+    });
     expect(decideOnSend({ ...base, send: { text: "x", type: "note", fields: {} } })).toEqual({
       action: "skip",
       why: "internal-note",

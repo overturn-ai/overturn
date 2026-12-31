@@ -102,7 +102,9 @@ async function main(): Promise<void> {
 
   // A drafting agent that recorded its run with the SDK: the draft is its output.
   try {
-    const found = await window.frontContext.request<{ items: Array<{ id: string; output: unknown; agent: string }> }>({
+    const found = await window.frontContext.request<{
+      items: Array<{ id: string; output: unknown; agent: string }>;
+    }>({
       url: `${settings.baseUrl}/v1/runs?externalId=${encodeURIComponent(`fr:${conversationId}`)}&agent=${encodeURIComponent(settings.agent)}&limit=1`,
       method: "GET",
       headers: { Authorization: "Bearer {{setting.overturn_api_key}}" },
